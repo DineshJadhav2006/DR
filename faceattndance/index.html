@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Attendance System</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Floating Particles Background -->
+  <div id="particles"></div>
+  
+  <!-- Interactive Loading Screen -->
+  <div id="loadingScreen">
+    <div class="loader">
+      <div class="pulse"></div>
+      <h2>Loading Smart Attendance System...</h2>
+    </div>
+  </div>
+  
+  <header>
+    <div class="header-content">
+      <div class="brand-section">
+        <div class="logo-container">
+          <div class="logo-icon">
+            <i class="fas fa-graduation-cap"></i>
+          </div>
+          <div class="brand-text">
+            <h1>College Attendance System</h1>
+            <span class="tagline">Smart Management Platform</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="live-stats">
+        <div class="stat-item">
+          <span class="stat-number" id="liveUsers">0</span>
+          <span class="stat-label">Active Users</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" id="todayAttendance">0</span>
+          <span class="stat-label">Today's Records</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-container">
+      <a href="#" data-section="teacher" class="nav-item active">
+        <i class="fas fa-chalkboard-teacher"></i>
+        <span>Teacher</span>
+        <div class="nav-indicator"></div>
+      </a>
+      <a href="#" data-section="hod" class="nav-item">
+        <i class="fas fa-user-tie"></i>
+        <span>HOD</span>
+        <div class="nav-indicator"></div>
+      </a>
+      <a href="#" data-section="principal" class="nav-item">
+        <i class="fas fa-crown"></i>
+        <span>Principal</span>
+        <div class="nav-indicator"></div>
+      </a>
+      <a href="#" data-section="smart" class="nav-item">
+        <i class="fas fa-brain"></i>
+        <span>Smart Features</span>
+        <div class="nav-indicator"></div>
+      </a>
+      <a href="#" data-section="reports" class="nav-item">
+        <i class="fas fa-chart-bar"></i>
+        <span>Reports</span>
+        <div class="nav-indicator"></div>
+      </a>
+      <a href="#" data-section="leaves" class="nav-item">
+        <i class="fas fa-calendar-times"></i>
+        <span>Leave Management</span>
+        <div class="nav-indicator"></div>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Teacher Section -->
+  <section id="teacher" class="active">
+    <h2><i class="fas fa-chalkboard-teacher"></i> Interactive Teacher Dashboard</h2>
+    
+    <!-- Quick Actions Panel -->
+    <div class="quick-actions">
+      <div class="action-card" onclick="quickMark('present')">
+        <i class="fas fa-check-circle"></i>
+        <span>Quick Present</span>
+      </div>
+      <div class="action-card" onclick="quickMark('absent')">
+        <i class="fas fa-times-circle"></i>
+        <span>Quick Absent</span>
+      </div>
+      <div class="action-card" onclick="bulkAttendance()">
+        <i class="fas fa-users"></i>
+        <span>Bulk Entry</span>
+      </div>
+    </div>
+    
+    <div class="attendance-form">
+      <!-- Interactive Student Search -->
+      <div class="student-search">
+        <h3><i class="fas fa-search"></i> Smart Student Search</h3>
+        <div class="search-container">
+          <input type="text" id="studentSearch" placeholder="Type student name or ID..." oninput="searchStudents()">
+          <div id="searchResults" class="search-results"></div>
+        </div>
+      </div>
+      
+      <!-- Drag & Drop Attendance -->
+      <div class="drag-drop-area">
+        <h3><i class="fas fa-hand-paper"></i> Drag & Drop Attendance</h3>
+        <div class="drop-zones">
+          <div class="drop-zone present" ondrop="dropAttendance(event, 'present')" ondragover="allowDrop(event)">
+            <i class="fas fa-check"></i>
+            <span>Present</span>
+            <div class="student-list" id="presentList"></div>
+          </div>
+          <div class="drop-zone absent" ondrop="dropAttendance(event, 'absent')" ondragover="allowDrop(event)">
+            <i class="fas fa-times"></i>
+            <span>Absent</span>
+            <div class="student-list" id="absentList"></div>
+          </div>
+        </div>
+        <div class="student-pool" id="studentPool"></div>
+      </div>
+      
+      <div class="voice-attendance interactive-card">
+        <h3><i class="fas fa-microphone"></i> Voice Attendance</h3>
+        <button id="voiceBtn" onclick="startVoiceAttendance()" class="pulse-btn">
+          <i class="fas fa-microphone"></i> Start Voice Recognition
+        </button>
+        <div id="voiceStatus" class="status-display"></div>
+        <div class="voice-wave" id="voiceWave"></div>
+      </div>
+      
+      <div class="emotion-detector interactive-card">
+        <h3><i class="fas fa-smile"></i> Emotion-Based Attendance</h3>
+        <div class="camera-container">
+          <video id="emotionVideo" width="300" height="200" autoplay></video>
+          <canvas id="emotionCanvas" style="display:none;"></canvas>
+          <div class="camera-overlay">
+            <div class="scan-line"></div>
+          </div>
+        </div>
+        <button onclick="startEmotionDetection()" class="glow-btn">
+          <i class="fas fa-camera"></i> Detect Student Mood
+        </button>
+        <div id="emotionResult" class="result-display"></div>
+      </div>
+      
+      <div class="geofence-check interactive-card">
+        <h3><i class="fas fa-map-marker-alt"></i> Location Verification</h3>
+        <div class="location-display">
+          <div class="radar-scanner" id="radarScanner"></div>
+          <button onclick="verifyLocation()" class="location-btn">
+            <i class="fas fa-crosshairs"></i> Verify Campus Location
+          </button>
+        </div>
+        <div id="locationStatus" class="status-display"></div>
+      </div>
+      
+      <!-- Traditional Form with Enhancements -->
+      <div class="form-section">
+        <label><i class="fas fa-user"></i> Student Name:</label>
+        <input type="text" id="studentName" class="smart-input">
+        
+        <label><i class="fas fa-envelope"></i> Parent Email:</label>
+        <input type="email" id="parentEmail" class="smart-input" placeholder="parent@email.com">
+        
+        <label><i class="fas fa-clipboard-check"></i> Status:</label>
+        <select id="status" class="smart-select">
+          <option value="Present">✅ Present</option>
+          <option value="Absent">❌ Absent</option>
+          <option value="Late">⏰ Late</option>
+          <option value="Excused">📝 Excused</option>
+          <option value="On Leave">🏖️ On Leave</option>
+        </select>
+        
+        <label><i class="fas fa-book"></i> Subject:</label>
+        <select id="subject" class="smart-select">
+          <option value="Mathematics">Mathematics</option>
+          <option value="Science">Science</option>
+          <option value="English">English</option>
+          <option value="History">History</option>
+          <option value="Geography">Geography</option>
+          <option value="Physics">Physics</option>
+          <option value="Chemistry">Chemistry</option>
+          <option value="Biology">Biology</option>
+        </select>
+        <button onclick="markAttendance('teacher')" class="submit-btn">
+          <i class="fas fa-paper-plane"></i> Submit Attendance
+        </button>
+      </div>
+      
+      <!-- Email Notification Settings -->
+      <div class="email-settings interactive-card">
+        <h3><i class="fas fa-envelope-open"></i> Email Notification Settings</h3>
+        <div class="notification-toggle">
+          <label class="switch">
+            <input type="checkbox" id="emailNotifications" checked>
+            <span class="slider"></span>
+          </label>
+          <span>Send email notifications to parents</span>
+        </div>
+        <div class="email-template">
+          <label><i class="fas fa-edit"></i> Email Template:</label>
+          <textarea id="emailTemplate" class="smart-input" rows="4" placeholder="Customize absence notification message...">Dear Parent,
+
+This is to inform you that your child {studentName} was marked absent from class today ({date}).
+
+Please contact the school if you have any questions.
+
+Best regards,
+{teacherName}
+{schoolName}</textarea>
+        </div>
+        <button onclick="testEmailNotification()" class="email-btn">
+          <i class="fas fa-paper-plane"></i> Test Email Notification
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOD Section -->
+  <section id="hod">
+    <h2>HOD Approval</h2>
+    <div class="attendance-form">
+      <p>View and approve teacher attendance records.</p>
+      <button onclick="markAttendance('hod')">Approve Records</button>
+    </div>
+  </section>
+
+  <!-- Principal Section -->
+  <section id="principal">
+    <h2><i class="fas fa-crown"></i> Principal Dashboard</h2>
+    <div class="attendance-form">
+      <div class="dashboard-overview">
+        <h3><i class="fas fa-chart-line"></i> System Overview</h3>
+        <div class="overview-stats">
+          <div class="stat-card">
+            <i class="fas fa-users"></i>
+            <span class="stat-number" id="totalStudents">0</span>
+            <span class="stat-label">Total Students</span>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-percentage"></i>
+            <span class="stat-number" id="overallAttendance">0%</span>
+            <span class="stat-label">Overall Attendance</span>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-envelope"></i>
+            <span class="stat-number" id="totalEmails">0</span>
+            <span class="stat-label">Emails Sent</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="principal-actions">
+        <button onclick="generateComprehensiveReport()" class="submit-btn">
+          <i class="fas fa-file-alt"></i> Generate Comprehensive Report
+        </button>
+        <button onclick="exportAttendanceData()" class="submit-btn">
+          <i class="fas fa-download"></i> Export Data
+        </button>
+      </div>
+      
+      <div class="ai-insights">
+        <h3><i class="fas fa-brain"></i> AI Attendance Insights</h3>
+        <button onclick="generateAIInsights()" class="glow-btn">
+          <i class="fas fa-magic"></i> Generate Smart Analytics
+        </button>
+        <div id="aiInsights" class="insights-display"></div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Smart Features Section -->
+  <section id="smart">
+    <h2><i class="fas fa-brain"></i> Interactive Smart Features</h2>
+    
+    <!-- Real-time Dashboard -->
+    <div class="dashboard-grid">
+      <div class="dashboard-card weather-card">
+        <h3><i class="fas fa-cloud-sun"></i> Weather Impact</h3>
+        <div class="weather-display">
+          <div class="weather-icon" id="weatherIcon">🌤️</div>
+          <div class="weather-temp" id="weatherTemp">22°C</div>
+        </div>
+        <button onclick="checkWeatherImpact()" class="weather-btn">
+          <i class="fas fa-sync-alt"></i> Update Prediction
+        </button>
+        <div id="weatherPrediction" class="prediction-display"></div>
+      </div>
+      
+      <div class="dashboard-card analytics-card">
+        <h3><i class="fas fa-chart-line"></i> Live Analytics</h3>
+        <div class="chart-container">
+          <canvas id="attendanceChart" width="300" height="200"></canvas>
+        </div>
+        <button onclick="analyzeBehavior()" class="analytics-btn">
+          <i class="fas fa-microscope"></i> Deep Analysis
+        </button>
+        <div id="behaviorAnalysis" class="analysis-display"></div>
+      </div>
+      
+      <div class="dashboard-card social-card">
+        <h3><i class="fas fa-users"></i> Social Network</h3>
+        <div class="social-network" id="socialNetwork">
+          <div class="network-node">👤</div>
+          <div class="network-connections"></div>
+        </div>
+        <button onclick="checkSocialInfluence()" class="social-btn">
+          <i class="fas fa-project-diagram"></i> Analyze Network
+        </button>
+        <div id="socialImpact" class="impact-display"></div>
+      </div>
+      
+      <div class="dashboard-card gamification-card">
+        <h3><i class="fas fa-trophy"></i> Achievement Center</h3>
+        <div id="attendanceGame" class="game-display">
+          <div class="streak-counter animated">
+            <i class="fas fa-fire"></i>
+            <span id="streak">0</span>
+            <small>Day Streak</small>
+          </div>
+          <div class="points animated">
+            <i class="fas fa-star"></i>
+            <span id="points">0</span>
+            <small>Points</small>
+          </div>
+          <div class="level-progress">
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span>Level <span id="currentLevel">1</span></span>
+          </div>
+        </div>
+        <div class="achievements" id="achievements"></div>
+      </div>
+      
+      <div class="dashboard-card prediction-card">
+        <h3><i class="fas fa-crystal-ball"></i> AI Predictions</h3>
+        <div class="prediction-visual">
+          <div class="crystal-ball">
+            <div class="inner-glow"></div>
+          </div>
+        </div>
+        <button onclick="predictAbsences()" class="predict-btn">
+          <i class="fas fa-magic"></i> Generate Predictions
+        </button>
+        <div id="predictions" class="predictions-display"></div>
+      </div>
+      
+      <div class="dashboard-card notification-card">
+        <h3><i class="fas fa-bell"></i> Live Notifications</h3>
+        <div id="notificationCenter" class="notification-center">
+          <div class="notification-item">
+            <i class="fas fa-info-circle"></i>
+            <span>System ready for attendance</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="dashboard-card email-card">
+        <h3><i class="fas fa-envelope"></i> Email Notifications</h3>
+        <div class="email-stats">
+          <div class="stat-box">
+            <span class="stat-number" id="emailsSent">0</span>
+            <span class="stat-label">Emails Sent Today</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-number" id="emailsDelivered">0</span>
+            <span class="stat-label">Successfully Delivered</span>
+          </div>
+        </div>
+        <div class="email-log" id="emailLog">
+          <div class="log-item">
+            <i class="fas fa-check-circle"></i>
+            <span>Email system initialized</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Reports Section -->
+  <section id="reports">
+    <h2><i class="fas fa-chart-bar"></i> Attendance Reports & Analytics</h2>
+    
+    <div class="reports-grid">
+      <div class="report-card">
+        <h3><i class="fas fa-calendar-week"></i> Weekly/Monthly Trends</h3>
+        <div class="chart-controls">
+          <select id="chartPeriod" onchange="updateChartPeriod()">
+            <option value="weekly">Weekly View</option>
+            <option value="monthly">Monthly View</option>
+            <option value="yearly">Yearly View</option>
+          </select>
+          <select id="chartYear" onchange="updateChartPeriod()">
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+          </select>
+        </div>
+        <canvas id="trendsChart" width="400" height="200"></canvas>
+        <div class="chart-stats">
+          <div class="stat-item">
+            <span class="stat-value" id="avgAttendance">85%</span>
+            <span class="stat-label">Average Attendance</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="bestDay">Tuesday</span>
+            <span class="stat-label">Best Day</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="report-card">
+        <h3><i class="fas fa-book-open"></i> Subject-wise Attendance</h3>
+        <div class="chart-controls">
+          <select id="subjectFilter" onchange="updateSubjectChart()">
+            <option value="all">All Subjects</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Science">Science</option>
+            <option value="English">English</option>
+            <option value="History">History</option>
+            <option value="Geography">Geography</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Biology">Biology</option>
+          </select>
+        </div>
+        <canvas id="subjectChart" width="400" height="200"></canvas>
+        <div class="subject-stats">
+          <div class="subject-item">
+            <span class="subject-name">Mathematics</span>
+            <div class="subject-bar">
+              <div class="subject-fill" style="width: 92%"></div>
+            </div>
+            <span class="subject-percent">92%</span>
+          </div>
+          <div class="subject-item">
+            <span class="subject-name">Science</span>
+            <div class="subject-bar">
+              <div class="subject-fill" style="width: 88%"></div>
+            </div>
+            <span class="subject-percent">88%</span>
+          </div>
+          <div class="subject-item">
+            <span class="subject-name">English</span>
+            <div class="subject-bar">
+              <div class="subject-fill" style="width: 95%"></div>
+            </div>
+            <span class="subject-percent">95%</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="report-card">
+        <h3><i class="fas fa-users"></i> Student Performance</h3>
+        <div class="performance-table">
+          <table id="performanceTable">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Present</th>
+                <th>Absent</th>
+                <th>Percentage</th>
+              </tr>
+            </thead>
+            <tbody id="performanceBody">
+              <tr>
+                <td>John Doe</td>
+                <td>45</td>
+                <td>5</td>
+                <td><span class="perf-good">90%</span></td>
+              </tr>
+              <tr>
+                <td>Jane Smith</td>
+                <td>48</td>
+                <td>2</td>
+                <td><span class="perf-excellent">96%</span></td>
+              </tr>
+              <tr>
+                <td>Mike Johnson</td>
+                <td>40</td>
+                <td>10</td>
+                <td><span class="perf-warning">80%</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="report-card">
+        <h3><i class="fas fa-chart-pie"></i> Attendance Distribution</h3>
+        <canvas id="distributionChart" width="400" height="200"></canvas>
+        <div class="distribution-legend">
+          <div class="legend-item">
+            <div class="legend-color" style="background: #48bb78"></div>
+            <span>Present (85%)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #f56565"></div>
+            <span>Absent (10%)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #ed8936"></div>
+            <span>Late (3%)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #667eea"></div>
+            <span>On Leave (2%)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Leave Management Section -->
+  <section id="leaves">
+    <h2><i class="fas fa-calendar-times"></i> Leave Management System</h2>
+    
+    <div class="leave-tabs">
+      <button class="tab-btn active" onclick="showLeaveTab('apply')">Apply Leave</button>
+      <button class="tab-btn" onclick="showLeaveTab('pending')">Pending Approvals</button>
+      <button class="tab-btn" onclick="showLeaveTab('history')">Leave History</button>
+    </div>
+    
+    <div id="applyLeave" class="leave-tab active">
+      <div class="leave-form">
+        <h3><i class="fas fa-plus-circle"></i> Apply for Leave</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fas fa-user"></i> Student Name:</label>
+            <input type="text" id="leaveStudentName" class="smart-input">
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-calendar"></i> From Date:</label>
+            <input type="date" id="leaveFromDate" class="smart-input">
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-calendar"></i> To Date:</label>
+            <input type="date" id="leaveToDate" class="smart-input">
+          </div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-list"></i> Leave Type:</label>
+          <select id="leaveType" class="smart-select">
+            <option value="Sick Leave">Sick Leave</option>
+            <option value="Personal Leave">Personal Leave</option>
+            <option value="Emergency Leave">Emergency Leave</option>
+            <option value="Medical Leave">Medical Leave</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-comment"></i> Reason:</label>
+          <textarea id="leaveReason" class="smart-input" rows="3" placeholder="Please provide reason for leave..."></textarea>
+        </div>
+        <button onclick="submitLeaveApplication()" class="submit-btn">
+          <i class="fas fa-paper-plane"></i> Submit Leave Application
+        </button>
+      </div>
+    </div>
+    
+    <div id="pendingLeave" class="leave-tab">
+      <div class="leave-approvals">
+        <h3><i class="fas fa-clock"></i> Pending Leave Approvals</h3>
+        <div id="pendingLeavesList" class="leave-list"></div>
+      </div>
+    </div>
+    
+    <div id="historyLeave" class="leave-tab">
+      <div class="leave-history">
+        <h3><i class="fas fa-history"></i> Leave History</h3>
+        <div id="leaveHistoryList" class="leave-list"></div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Interactive Floating Action Button -->
+  <div class="fab-container">
+    <div class="fab-main" onclick="toggleFAB()">
+      <i class="fas fa-plus"></i>
+    </div>
+    <div class="fab-options" id="fabOptions">
+      <div class="fab-option" onclick="quickAction('voice')">
+        <i class="fas fa-microphone"></i>
+      </div>
+      <div class="fab-option" onclick="quickAction('camera')">
+        <i class="fas fa-camera"></i>
+      </div>
+      <div class="fab-option" onclick="quickAction('location')">
+        <i class="fas fa-map-marker"></i>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Link JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js" integrity="sha512-ElRFoEQdI5Ht6kZvyzXhYG9NqjtkmlkfYk0wr6wHxU9JEHakS7UJZNeml5ALk+8IKlU6jDgMabC3vkumRokgJA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="script.js"></script>
+</body>
+</html>
